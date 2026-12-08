@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+// A fake PowerShell executable used by the tests: it prints the received arguments,
+// some environment variables and the working directory as JSON.
+const args = process.argv.slice(2);
+const command = args[args.indexOf("-Command") + 1] || "";
+if (command.includes("sleep")) {
+    setTimeout(() => {}, 60000);
+} else {
+    if (command.includes("fail")) {
+        process.stderr.write("something failed");
+        process.exit(3);
+    }
+    process.stdout.write(JSON.stringify({
+        args,
+        env: { FOO: process.env.FOO, PATH: !!process.env.PATH },
+        cwd: process.cwd()
+    }));
+}
